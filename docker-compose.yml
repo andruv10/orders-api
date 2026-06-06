@@ -1,0 +1,8 @@
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      USE_MEMORY_STORE: "true"
+      PORT: 3000

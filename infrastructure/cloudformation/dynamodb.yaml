@@ -1,0 +1,53 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Tabla DynamoDB para la plataforma de gestion de pedidos
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: orders-api
+
+Resources:
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${ProjectName}-Orders'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: orderId
+          AttributeType: S
+        - AttributeName: status
+          AttributeType: S
+        - AttributeName: createdAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: orderId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: StatusCreatedAtIndex
+          KeySchema:
+            - AttributeName: status
+              KeyType: HASH
+            - AttributeName: createdAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  OrdersTableParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub '/${ProjectName}/table-name'
+      Type: String
+      Value: !Ref OrdersTable
+
+Outputs:
+  OrdersTableName:
+    Description: Nombre de la tabla DynamoDB
+    Value: !Ref OrdersTable
+    Export:
+      Name: !Sub '${ProjectName}-OrdersTableName'
+
+  OrdersTableArn:
+    Description: ARN de la tabla DynamoDB
+    Value: !GetAtt OrdersTable.Arn
+    Export:
+      Name: !Sub '${ProjectName}-OrdersTableArn'
